@@ -1,0 +1,20 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <form th:action="@{/notifications/read-all}" method="post" class="mb-3">
+        <button class="btn btn-sm btn-outline-secondary">Tout marquer comme lu</button>
+    </form>
+    <div class="list-group shadow-sm">
+        <div th:each="notice : ${notices}" class="list-group-item d-flex align-items-center justify-content-between gap-3">
+            <div><a th:href="@{${notice.link}}" th:text="${notice.message}" th:classappend="${notice.readAt == null ? 'fw-semibold' : ''}"></a>
+                <div class="small text-body-secondary" th:text="${notice.createdAt}"></div></div>
+            <form th:if="${notice.readAt == null}" th:action="@{/notifications/{id}/read(id=${notice.id})}" method="post">
+                <button class="btn btn-sm btn-outline-primary">Marquer comme lu</button>
+            </form>
+        </div>
+        <div th:if="${notices.isEmpty()}" class="list-group-item text-body-secondary">Aucune notification</div>
+    </div>
+    <div th:replace="~{parts :: pagination}"></div>
+</section>
+</html>

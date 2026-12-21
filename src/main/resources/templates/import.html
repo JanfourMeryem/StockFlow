@@ -1,0 +1,20 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="card card-body">
+        <p>Utilisez un CSV UTF-8 ou un classeur XLSX avec les colonnes <code>code</code>, <code>designation</code> et
+            <code>categorie</code>. Un code existant met à jour l'article et conserve son stock.</p>
+        <form th:action="@{/articles/import}" method="post" enctype="multipart/form-data" data-multipart>
+            <label class="form-label" for="file">Fichier (2 Mo maximum)</label>
+            <div class="input-group"><input class="form-control" type="file" id="file" name="file" accept=".csv,.xlsx" required>
+                <button class="btn btn-primary">Importer</button></div>
+            <div class="text-danger mt-2" data-upload-error role="alert"></div>
+        </form>
+        <div th:if="${result != null}" class="mt-3" aria-live="polite">
+            <p th:text="|${result.created} créé(s), ${result.updated} mis à jour|"></p>
+            <ul><li th:each="error : ${result.errors}" th:text="|Ligne ${error.row} : ${error.message}|"></li></ul>
+        </div>
+    </div>
+</section>
+</html>
