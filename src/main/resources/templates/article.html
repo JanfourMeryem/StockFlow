@@ -1,0 +1,40 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="d-flex gap-2 mb-3">
+        <a class="btn btn-outline-secondary" th:href="@{/articles}">Articles</a>
+        <a class="btn btn-primary" th:if="${actor.can('articles.update')}" th:href="@{/articles/{id}/edit(id=${article.id})}">Modifier</a>
+        <a class="btn btn-outline-secondary" th:if="${actor.can('stock.manage') or actor.can('stock.inventory')}"
+           th:href="@{/stock/movements(articleId=${article.id})}">Mouvements</a>
+    </div>
+    <div class="card shadow-sm"><div class="card-body">
+        <img th:if="${article.hasImage}" th:src="@{/api/articles/{id}/image(id=${article.id})}"
+             th:alt="${article.designation}" class="img-thumbnail float-md-end" style="max-width:200px">
+        <dl class="row">
+            <dt class="col-sm-3">Code</dt><dd class="col-sm-9" th:text="${article.code}"></dd>
+            <dt class="col-sm-3">Référence</dt><dd class="col-sm-9" th:text="${article.reference ?: '—'}"></dd>
+            <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9" th:text="${category}"></dd>
+            <dt class="col-sm-3">Fournisseur</dt><dd class="col-sm-9" th:text="${supplier ?: '—'}"></dd>
+            <dt class="col-sm-3">Marque</dt><dd class="col-sm-9" th:text="${article.brand ?: '—'}"></dd>
+            <dt class="col-sm-3">Emplacement</dt><dd class="col-sm-9" th:text="${article.location ?: '—'}"></dd>
+            <dt class="col-sm-3">Prix</dt><dd class="col-sm-9" th:text="${article.price ?: '—'}"></dd>
+            <dt class="col-sm-3">Quantité minimale</dt><dd class="col-sm-9" th:text="${article.minimumQuantity}"></dd>
+            <dt class="col-sm-3">Stock disponible</dt>
+            <dd class="col-sm-9"><span class="badge" th:classappend="${article.quantity <= article.minimumQuantity ? 'text-bg-warning' : 'text-bg-success'}"
+                                       th:text="${article.quantity + ' ' + article.unit}"></span></dd>
+        </dl>
+        <form th:if="${actor.can('articles.update')}" th:action="@{/articles/{id}/image(id=${article.id})}" method="post"
+              enctype="multipart/form-data" class="border-top pt-3" data-multipart>
+            <label class="form-label" for="image">Image de l'article (2 Mo maximum)</label>
+            <div class="input-group"><input class="form-control" type="file" id="image" name="image" accept="image/png,image/jpeg,image/gif" required>
+                <button class="btn btn-outline-primary">Téléverser</button></div>
+            <div class="text-danger mt-2" data-upload-error role="alert"></div>
+        </form>
+        <form th:if="${actor.can('articles.delete')}" th:action="@{/articles/{id}/delete(id=${article.id})}" method="post"
+              class="border-top mt-3 pt-3" data-confirm-delete>
+            <button class="btn btn-outline-danger">Archiver</button>
+        </form>
+    </div></div>
+</section>
+</html>

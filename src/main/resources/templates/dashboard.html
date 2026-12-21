@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="row g-3 mb-4">
+        <div th:each="stat : ${stats}" class="col-sm-6 col-xl-4">
+            <a th:href="@{${stat.links[0].path}}" class="card shadow-sm h-100 text-decoration-none text-body">
+                <div class="card-body"><div class="text-body-secondary" th:text="${stat.cells[0]}"></div>
+                    <div class="fs-2 fw-semibold" th:text="${stat.cells[1]}"></div></div>
+            </a>
+        </div>
+    </div>
+    <div class="row g-3 mb-4" th:if="${movementPoints != null or requestCounts != null}">
+        <div class="col-lg-7" th:if="${movementPoints != null}">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">Entrées et sorties sur les six derniers mois</div>
+                <div class="card-body">
+                    <canvas id="movementsChart" role="img" aria-label="Entrées et sorties sur les six derniers mois"></canvas>
+                    <span th:each="point : ${movementPoints}" data-movement-point th:data-month="${point.month}"
+                          th:data-entries="${point.entries}" th:data-exits="${point.exits}" hidden></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5" th:if="${requestCounts != null}">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">Mes demandes par statut</div>
+                <div class="card-body">
+                    <canvas id="requestsStatusChart" role="img" aria-label="Mes demandes par statut"
+                            th:data-pending="${requestCounts.pending}" th:data-completed="${requestCounts.completed}"
+                            th:data-rejected="${requestCounts.rejected}" th:data-cancelled="${requestCounts.cancelled}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center"><h2 class="h6 mb-0">Notifications récentes</h2>
+            <a th:href="@{/notifications}">Voir tout</a></div>
+        <div class="list-group list-group-flush">
+            <a th:each="notice : ${notices}" class="list-group-item list-group-item-action"
+               th:href="@{${notice.link}}" th:text="${notice.message}"></a>
+            <div th:if="${notices.isEmpty()}" class="list-group-item text-body-secondary">Aucune notification</div>
+        </div>
+    </div>
+</section>
+</html>
