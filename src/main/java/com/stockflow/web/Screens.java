@@ -2,6 +2,7 @@
 package com.stockflow.web;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -116,6 +117,8 @@ public final class Screens {
         return builder.queryParam("page", number).build().encode().toUriString();
     }
 
+    // Render browser errors before the global Problem Details handler. REST controllers stay outside this advice.
+    @Order(-1)
     @ControllerAdvice(assignableTypes = {HomePages.class, CatalogPages.class, WorkflowPages.class, AdminPages.class, DocumentPages.class})
     static class FormErrors {
         @ExceptionHandler(ResponseStatusException.class)
