@@ -8,23 +8,26 @@
     <link rel="icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/assets/app-Dch_77wM.css}">
     <link rel="stylesheet" th:href="@{/assets/app-Dw_21nJ4.css}">
+    <link rel="stylesheet" th:href="@{/assets/stockflow-ui.css}">
     <script type="module" th:src="@{/assets/app-doT4OBJi.js}"></script>
     <script defer th:src="@{/assets/stockflow.js}"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Aller au contenu</a>
 <div class="app-shell">
-    <aside class="app-sidebar">
+    <aside id="stockflow-sidebar" class="app-sidebar" aria-label="Navigation principale">
         <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3">
-            <a th:href="@{/}" class="text-decoration-none text-white">
+            <a th:href="@{/}" th:aria-label="${applicationName + ' — Tableau de bord'}" class="text-decoration-none text-white">
                 <span class="d-inline-flex align-items-center gap-2 fw-semibold sidebar-brand-full">
                     <i class="bi bi-boxes fs-4"></i><span th:text="${applicationName}">StockFlow</span>
                 </span>
                 <span class="sidebar-brand-mini d-none"><i class="bi bi-boxes fs-4"></i></span>
             </a>
             <button class="btn btn-sm btn-link text-white d-none d-lg-inline-block p-0" type="button"
-                    id="sidebar-collapse-btn" aria-label="Réduire le menu"><i class="bi bi-chevron-double-left"></i></button>
+                    id="sidebar-collapse-btn" aria-controls="stockflow-sidebar" aria-expanded="true" aria-label="Réduire le menu"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-light d-lg-none" data-sidebar-close aria-label="Fermer le menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
-        <ul th:if="${actor != null}" class="nav nav-pills flex-column mb-auto px-2 sidebar-nav">
+        <nav th:if="${actor != null}" aria-label="Pages StockFlow"><ul class="nav nav-pills flex-column mb-auto px-2 sidebar-nav">
             <li th:replace="~{layout :: navItem('/', 'speedometer2', 'Tableau de bord')}"></li>
             <li th:if="${actor.can('articles.view')}"><div th:replace="~{layout :: navLink('/articles', 'box-seam', 'Articles')}"></div></li>
             <li th:if="${actor.can('articles.view') or actor.can('categories.manage')}"><div th:replace="~{layout :: navLink('/categories', 'tags', 'Catégories')}"></div></li>
@@ -44,26 +47,27 @@
             <li th:if="${actor.can('roles.manage')}"><div th:replace="~{layout :: navLink('/admin/roles', 'shield-lock', 'Rôles')}"></div></li>
             <li th:if="${actor.can('audit.view')}"><div th:replace="~{layout :: navLink('/admin/audit', 'journal-text', 'Journal d’audit')}"></div></li>
             <li th:if="${actor.can('settings.manage')}"><div th:replace="~{layout :: navLink('/admin/settings', 'gear', 'Paramètres')}"></div></li>
-        </ul>
+        </ul></nav>
     </aside>
+    <div class="sidebar-scrim" data-sidebar-close hidden></div>
     <div class="app-main">
-        <nav class="app-topbar d-flex align-items-center justify-content-between px-3 py-2">
-            <div class="d-flex align-items-center gap-2">
+        <header class="app-topbar d-flex align-items-center justify-content-between px-3 py-2">
+            <div class="topbar-heading d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none"
-                        id="sidebar-mobile-toggle" aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
+                        id="sidebar-mobile-toggle" aria-controls="stockflow-sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list" aria-hidden="true"></i></button>
                 <h1 class="h5 mb-0" th:text="${title}">Tableau de bord</h1>
             </div>
-            <div class="d-flex align-items-center gap-2" th:if="${actor != null}">
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{/notifications}" aria-label="Notifications">
-                    <i class="bi bi-bell"></i>
+            <div class="topbar-actions d-flex align-items-center gap-2" th:if="${actor != null}">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/notifications}" th:aria-label="${unread > 0 ? 'Notifications — ' + unread + ' à lire' : 'Notifications'}">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
                     <span class="badge text-bg-danger" th:if="${unread > 0}" th:text="${unread}">0</span>
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="theme-toggle-btn" aria-label="Thème">
-                    <i class="bi bi-moon-stars" data-theme-icon></i>
+                    <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
                 </button>
                 <div class="dropdown">
-                    <button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> <span th:text="${actor.name}"></span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle account-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i> <span class="account-name" th:text="${actor.name}"></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" th:href="@{/profile}">Profil</a></li>
@@ -73,14 +77,30 @@
                     </ul>
                 </div>
             </div>
-        </nav>
-        <main class="app-content"><div class="app-content-inner"><th:block th:replace="${content}"></th:block></div></main>
+        </header>
+        <main id="main-content" class="app-content" tabindex="-1">
+            <div class="app-content-inner">
+                <div th:if="${success != null}" class="alert alert-success" role="status" tabindex="-1" th:text="${success}"></div>
+                <th:block th:replace="${content}"></th:block>
+            </div>
+        </main>
     </div>
 </div>
+<dialog id="confirm-action" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog">
+        <h2 class="h5" id="confirm-title">Confirmer l’action</h2>
+        <p id="confirm-message"></p>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button class="btn btn-outline-secondary" value="cancel" data-cancel-confirmation autofocus>Annuler</button>
+            <button class="btn btn-danger" value="confirm" data-confirm-action-submit>Confirmer</button>
+        </div>
+    </form>
+</dialog>
 </body>
 <li th:fragment="navItem(path, icon, label)" class="nav-item"><a th:replace="~{layout :: navLink(${path}, ${icon}, ${label})}"></a></li>
 <a th:fragment="navLink(path, icon, label)" class="nav-link text-white" th:href="@{${path}}"
-   th:classappend="${currentPath == path ? 'active' : ''}">
-    <i th:class="${'bi bi-' + icon + ' me-2'}"></i><span class="sidebar-label" th:text="${label}"></span>
+   th:with="selected=${currentPath == path or currentRoute == path}"
+   th:classappend="${selected ? 'active' : ''}" th:attr="aria-current=${selected ? 'page' : null},aria-label=${label},title=${label}">
+    <i th:class="${'bi bi-' + icon + ' me-2'}" aria-hidden="true"></i><span class="sidebar-label" th:text="${label}"></span>
 </a>
 </html>

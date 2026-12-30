@@ -6,8 +6,10 @@ import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
@@ -121,6 +123,13 @@ public final class Screens {
     @Order(-1)
     @ControllerAdvice(assignableTypes = {HomePages.class, CatalogPages.class, WorkflowPages.class, AdminPages.class, DocumentPages.class})
     static class FormErrors {
+        @ExceptionHandler(AccessDeniedException.class)
+        ModelAndView forbidden() {
+            var view = error(HttpStatus.FORBIDDEN, List.of("Votre compte ne dispose pas de l’autorisation nécessaire pour cette page."));
+            view.addObject("title", "Accès refusé");
+            return view;
+        }
+
         @ExceptionHandler(ResponseStatusException.class)
         ModelAndView service(ResponseStatusException failure) {
             return error(HttpStatus.valueOf(failure.getStatusCode().value()), List.of(Objects.requireNonNullElse(
@@ -130,7 +139,40 @@ public final class Screens {
         @ExceptionHandler(BindException.class)
         ModelAndView invalid(BindException failure) {
             return error(HttpStatus.BAD_REQUEST, failure.getFieldErrors().stream()
-                    .map(e -> e.getField() + " : " + e.getDefaultMessage()).toList());
+                    .map(FormErrors::fieldMessage).distinct().toList());
+        }
+
+        private static String fieldMessage(FieldError error) {
+            String field = switch (error.getField()) {
+                case "name" -> "Nom";
+                case "email" -> "Courriel";
+                case "password" -> "Mot de passe";
+                case "currentPassword" -> "Mot de passe actuel";
+                case "newPassword" -> "Nouveau mot de passe";
+                case "code" -> "Code";
+                case "designation" -> "Désignation";
+                case "categoryId" -> "Catégorie";
+                case "supplierId" -> "Fournisseur";
+                case "roleIds" -> "Rôles";
+                case "quantity" -> "Quantité";
+                case "minimumQuantity" -> "Quantité minimale";
+                case "items" -> "Articles";
+                case "decision" -> "Décision";
+                case "value" -> "Valeur";
+                default -> error.getField().endsWith(".quantity") ? "Quantité d’article" : "Valeur saisie";
+            };
+            Object[] arguments = error.getArguments();
+            String message = switch (Objects.requireNonNullElse(error.getCode(), "")) {
+                case "NotBlank", "NotNull", "NotEmpty" -> "Ce champ est obligatoire.";
+                case "Email" -> "Saisissez une adresse de courriel valide.";
+                case "Positive" -> "Saisissez un nombre strictement positif.";
+                case "PositiveOrZero" -> "Saisissez un nombre positif ou nul.";
+                case "Size" -> arguments != null && arguments.length == 3
+                        ? "Longueur ou nombre d’éléments autorisé : de %s à %s.".formatted(arguments[2], arguments[1])
+                        : "Vérifiez la longueur ou le nombre d’éléments.";
+                default -> "Vérifiez le format ou la valeur saisie.";
+            };
+            return field + " : " + message;
         }
 
         @ExceptionHandler(DataIntegrityViolationException.class)

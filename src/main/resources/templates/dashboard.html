@@ -4,9 +4,9 @@
 <section>
     <div class="row g-3 mb-4">
         <div th:each="stat : ${stats}" class="col-sm-6 col-xl-4">
-            <a th:href="@{${stat.links[0].path}}" class="card shadow-sm h-100 text-decoration-none text-body">
+            <a th:href="@{${stat.links[0].path}}" class="card metric-card shadow-sm h-100 text-decoration-none text-body" th:classappend="${stat.links[0].path.contains('low_stock') ? 'metric-card--warning' : ''}">
                 <div class="card-body"><div class="text-body-secondary" th:text="${stat.cells[0]}"></div>
-                    <div class="fs-2 fw-semibold" th:text="${stat.cells[1]}"></div></div>
+                    <div class="metric-value fs-2 fw-semibold" th:text="${stat.cells[1]}"></div></div>
             </a>
         </div>
     </div>
@@ -15,7 +15,8 @@
             <div class="card shadow-sm h-100">
                 <div class="card-header">Entrées et sorties sur les six derniers mois</div>
                 <div class="card-body">
-                    <canvas id="movementsChart" role="img" aria-label="Entrées et sorties sur les six derniers mois"></canvas>
+                    <canvas id="movementsChart" role="img" aria-label="Entrées et sorties sur les six derniers mois" aria-describedby="movement-summary"></canvas>
+                    <ul id="movement-summary" class="visually-hidden"><li th:each="point : ${movementPoints}" th:text="|${point.month} : ${point.entries} entrées, ${point.exits} sorties|"></li></ul>
                     <span th:each="point : ${movementPoints}" data-movement-point th:data-month="${point.month}"
                           th:data-entries="${point.entries}" th:data-exits="${point.exits}" hidden></span>
                 </div>
@@ -25,7 +26,7 @@
             <div class="card shadow-sm h-100">
                 <div class="card-header">Mes demandes par statut</div>
                 <div class="card-body">
-                    <canvas id="requestsStatusChart" role="img" aria-label="Mes demandes par statut"
+                    <canvas id="requestsStatusChart" role="img" th:aria-label="|Mes demandes : ${requestCounts.pending} en attente, ${requestCounts.completed} terminées, ${requestCounts.rejected} rejetées, ${requestCounts.cancelled} annulées|"
                             th:data-pending="${requestCounts.pending}" th:data-completed="${requestCounts.completed}"
                             th:data-rejected="${requestCounts.rejected}" th:data-cancelled="${requestCounts.cancelled}"></canvas>
                 </div>
