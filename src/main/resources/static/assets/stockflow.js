@@ -1,4 +1,17 @@
 
+// Migrate preferences stored by earlier releases before the UI reads them on DOMContentLoaded.
+for (const preference of ['theme', 'sidebar-collapsed']) {
+    const legacyKey = 'uemf-' + preference;
+    const savedValue = localStorage.getItem(legacyKey);
+    if (savedValue !== null) {
+        const currentKey = 'stockflow-' + preference;
+        if (localStorage.getItem(currentKey) === null) {
+            localStorage.setItem(currentKey, savedValue);
+        }
+        localStorage.removeItem(legacyKey);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const tableNode = document.getElementById('articles-table');
     if (!tableNode || !window.jQuery?.fn.DataTable) {
