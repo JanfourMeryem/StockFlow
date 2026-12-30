@@ -12,28 +12,21 @@ StockFlow est une application de gestion des stocks et des commandes. Le projet 
 
 ## Technologies
 
-- Application Maven à module unique avec Java 21, Spring Boot, Thymeleaf et PostgreSQL.
-- Outillage prévu pour le projet avec JUnit 5, Git et GitHub, GitHub Actions, Docker et Docker Compose, Kubernetes et Minikube.
+Application Maven à module unique avec Java 21, Spring Boot, Spring Data JPA, PostgreSQL, Flyway, Spring Security, Thymeleaf et OpenAPI. Le projet utilise JUnit 5. GitHub Actions, Docker Compose et Kubernetes/Minikube relèvent des étapes d’industrialisation.
 
 ## Compilation
 
-Définissez `JAVA_HOME` sur un JDK 21 et utilisez le Maven Wrapper depuis la racine du projet.
-
-Sous Windows (PowerShell)
+Définissez `JAVA_HOME` sur un JDK 21 et lancez le Maven Wrapper depuis la racine du projet.
 
 ```powershell
 .\mvnw.cmd compile
 ```
 
-Sous Linux ou macOS
-
-```sh
-./mvnw compile
-```
+Sous Linux ou macOS, utilisez `./mvnw compile`.
 
 ## Lancement
 
-Mettez à disposition une base PostgreSQL et configurez les variables d’environnement suivantes.
+Créez une base PostgreSQL dédiée à StockFlow et attribuez-la à un utilisateur PostgreSQL dédié. Flyway applique les migrations au démarrage avec ce compte. Définissez les variables suivantes dans l’environnement du processus Spring Boot ou dans la configuration locale de l’IDE.
 
 | Variable | Utilisation |
 | --- | --- |
@@ -45,25 +38,27 @@ Mettez à disposition une base PostgreSQL et configurez les variables d’enviro
 
 Renseignez les deux variables d’amorçage au premier démarrage pour créer le compte administrateur. Retirez le mot de passe d’amorçage de l’environnement après la création du compte. Conservez les secrets dans la configuration locale.
 
-Lancez l’application avec `./mvnw spring-boot:run` sous Linux ou macOS, ou `.\mvnw.cmd spring-boot:run` sous Windows.
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Sous Linux ou macOS, utilisez `./mvnw spring-boot:run`. Ouvrez `http://localhost:8080/login`. Le statut `UP` sur `http://localhost:8080/actuator/health` confirme le résultat des vérifications de santé, connexion PostgreSQL comprise.
 
 ### PostgreSQL local avec Docker Compose
 
-Copiez `.env.example` vers `.env` et renseignez `DB_PASSWORD`. PostgreSQL 16 écoute sur `127.0.0.1:55432` par défaut et conserve ses données dans le volume nommé `stockflow-local_postgres_data`. Si vous changez `DB_HOST_PORT` ou `DB_NAME`, adaptez aussi `DB_URL`.
-
-Depuis la racine du projet, chargez les variables avant de démarrer Compose et Spring Boot. Cet exemple PowerShell suppose des valeurs sans guillemets dans `.env`.
+Copiez `.env.example` vers `.env`. Renseignez un mot de passe PostgreSQL et le mot de passe du premier super-administrateur. Si vous modifiez DB_HOST_PORT ou DB_NAME, adaptez également DB_URL. Le service PostgreSQL 16 écoute sur `127.0.0.1:55432` par défaut et conserve ses données dans le volume nommé `stockflow-local_postgres_data`.
 
 ```powershell
+docker compose up -d --wait postgres
 Get-Content .env | ForEach-Object {
     if ($_ -match '^([A-Z_][A-Z0-9_]*)=(.*)$') {
         [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
     }
 }
-docker compose up -d --wait postgres
 .\mvnw.cmd spring-boot:run
 ```
 
-Sous Linux ou macOS, exportez `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` dans le terminal, puis lancez `docker compose up -d --wait postgres` et `./mvnw spring-boot:run`.
+Les valeurs de `.env` utilisées par cet exemple PowerShell sont écrites sans guillemets. Après la première connexion, le super-administrateur gère les comptes depuis **Administration → Utilisateurs**. Le redémarrage conserve les comptes et leurs mots de passe.
 
 ### Données de démonstration
 
@@ -75,7 +70,7 @@ Sur une base locale dédiée à la démonstration, définissez `STOCKFLOW_DEMO_E
 | `chef@example.invalid` | Chef de service |
 | `employe@example.invalid` | Employé |
 
-### API
+### API et tests
 
 Après connexion, Swagger UI est disponible à `/swagger-ui/index.html` et la définition OpenAPI à `/v3/api-docs`. Les clients HTTP peuvent utiliser Basic Auth. Pour les écritures, récupérez le jeton sur `GET /api/csrf`, conservez le cookie `XSRF-TOKEN` et transmettez le jeton dans l’en-tête `X-XSRF-TOKEN`.
 

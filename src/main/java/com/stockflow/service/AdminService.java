@@ -212,7 +212,11 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public String applicationName() {
-        return settings.findById("app_name").map(setting -> setting.value).orElse("UEMF Stock");
+        // The existing Flyway seed stays intact. Display the current brand for its legacy value.
+        return settings.findById("app_name")
+                .map(setting -> setting.value.strip())
+                .filter(name -> !name.matches("(?iu)uemf[\\s\\p{Z}_-]*stock"))
+                .orElse("StockFlow");
     }
 
     public String updateName(Actor actor, SettingInput input) {

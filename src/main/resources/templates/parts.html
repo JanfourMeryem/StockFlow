@@ -1,18 +1,18 @@
 
 <!doctype html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<div th:fragment="actions" th:if="${actions != null and !actions.isEmpty()}" class="d-flex flex-wrap gap-2 mb-3">
-    <a th:each="link : ${actions}" class="btn btn-sm btn-primary" th:href="@{${link.path}}" th:text="${link.label}"></a>
+<div th:fragment="actions" th:if="${actions != null and !actions.isEmpty()}" class="page-actions mb-3">
+    <a th:each="link, stat : ${actions}" class="btn btn-sm" th:classappend="${stat.first ? 'btn-primary' : 'btn-outline-secondary'}" th:href="@{${link.path}}" th:text="${link.label}"></a>
 </div>
-<div th:fragment="pagination" th:if="${total != null}" class="d-flex align-items-center gap-2 py-3">
-    <span class="text-body-secondary me-auto" th:text="${total + ' résultat(s)'}"></span>
+<nav th:fragment="pagination" th:if="${total != null}" class="page-pagination" aria-label="Pagination des résultats">
+    <span class="text-body-secondary me-auto" th:text="${total + (total == 1 ? ' résultat' : ' résultats')}"></span>
     <a th:if="${previous != null}" class="btn btn-sm btn-outline-secondary" th:href="@{${previous}}">Précédent</a>
     <a th:if="${next != null}" class="btn btn-sm btn-outline-secondary" th:href="@{${next}}">Suivant</a>
-</div>
+</nav>
 <div th:fragment="field(f)" th:switch="${f.type}">
     <input th:case="'hidden'" type="hidden" th:name="${f.name}" th:value="${f.value}">
     <th:block th:case="*">
-        <label class="form-label" th:for="${f.name}" th:text="${f.label}"></label>
+        <label class="form-label" th:for="${f.name}"><span th:text="${f.label}"></span><span th:if="${f.required}" class="required-mark" aria-hidden="true"> *</span></label>
         <th:block th:switch="${f.type}">
             <select th:case="'select'" class="form-select" th:id="${f.name}" th:name="${f.name}" th:required="${f.required}">
                 <option value="">—</option>
