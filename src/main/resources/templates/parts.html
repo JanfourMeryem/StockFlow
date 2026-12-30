@@ -1,0 +1,38 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="actions" th:if="${actions != null and !actions.isEmpty()}" class="d-flex flex-wrap gap-2 mb-3">
+    <a th:each="link : ${actions}" class="btn btn-sm btn-primary" th:href="@{${link.path}}" th:text="${link.label}"></a>
+</div>
+<div th:fragment="pagination" th:if="${total != null}" class="d-flex align-items-center gap-2 py-3">
+    <span class="text-body-secondary me-auto" th:text="${total + ' résultat(s)'}"></span>
+    <a th:if="${previous != null}" class="btn btn-sm btn-outline-secondary" th:href="@{${previous}}">Précédent</a>
+    <a th:if="${next != null}" class="btn btn-sm btn-outline-secondary" th:href="@{${next}}">Suivant</a>
+</div>
+<div th:fragment="field(f)" th:switch="${f.type}">
+    <input th:case="'hidden'" type="hidden" th:name="${f.name}" th:value="${f.value}">
+    <th:block th:case="*">
+        <label class="form-label" th:for="${f.name}" th:text="${f.label}"></label>
+        <th:block th:switch="${f.type}">
+            <select th:case="'select'" class="form-select" th:id="${f.name}" th:name="${f.name}" th:required="${f.required}">
+                <option value="">—</option>
+                <option th:each="choice : ${f.options}" th:value="${choice.value}" th:text="${choice.label}"
+                        th:selected="${choice.value == f.value}"></option>
+            </select>
+            <select th:case="'multiple'" class="form-select" th:id="${f.name}" th:name="${f.name}"
+                    th:required="${f.required}" multiple size="7">
+                <option th:each="choice : ${f.options}" th:value="${choice.value}" th:text="${choice.label}"
+                        th:selected="${f.selected.contains(choice.value)}"></option>
+            </select>
+            <textarea th:case="'textarea'" class="form-control" th:id="${f.name}" th:name="${f.name}" rows="3"
+                      th:required="${f.required}" th:text="${f.value}"></textarea>
+            <input th:case="'decimal'" type="number" min="0" step="0.01" class="form-control" th:id="${f.name}"
+                   th:name="${f.name}" th:value="${f.value}" th:required="${f.required}">
+            <input th:case="'readonly'" type="text" class="form-control" th:id="${f.name}"
+                   th:name="${f.name}" th:value="${f.value}" readonly>
+            <input th:case="*" class="form-control" th:type="${f.type}" th:id="${f.name}"
+                   th:name="${f.name}" th:value="${f.value}" th:required="${f.required}">
+        </th:block>
+    </th:block>
+</div>
+</html>

@@ -1,0 +1,32 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div th:replace="~{parts :: actions}"></div>
+    <form th:if="${filters != null}" method="get" class="card card-body mb-3">
+        <div class="row g-3 align-items-end">
+            <th:block th:each="f : ${filters}">
+                <input th:if="${f.type == 'hidden'}" type="hidden" th:name="${f.name}" th:value="${f.value}">
+                <div th:unless="${f.type == 'hidden'}" class="col-md-3"><div th:replace="~{parts :: field(${f})}"></div></div>
+            </th:block>
+            <div class="col-auto"><button class="btn btn-outline-primary">Filtrer</button></div>
+        </div>
+    </form>
+    <div class="card shadow-sm"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th scope="col" th:each="heading : ${headings}" th:text="${heading}"></th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="row : ${rows}">
+                    <td th:each="cell : ${row.cells}" class="text-break" th:text="${cell}"></td>
+                    <td class="text-nowrap">
+                        <a th:each="link : ${row.links}" class="btn btn-sm btn-outline-primary"
+                           th:href="@{${link.path}}" th:text="${link.label}"></a>
+                    </td>
+                </tr>
+                <tr th:if="${rows.isEmpty()}"><td th:colspan="${headings.size() + 1}" class="text-body-secondary text-center py-4">Aucun résultat</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+    <div th:replace="~{parts :: pagination}"></div>
+</section>
+</html>

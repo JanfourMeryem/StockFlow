@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="card shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start">
+            <dl class="row mb-0 flex-grow-1">
+                <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge text-bg-secondary"
+                    th:text="${T(com.stockflow.web.Screens).display(detail.summary.status)}"></span></dd>
+                <dt class="col-sm-3">Priorité</dt><dd class="col-sm-9" th:text="${T(com.stockflow.web.Screens).display(detail.summary.priority)}"></dd>
+                <dt class="col-sm-3">Date souhaitée</dt><dd class="col-sm-9" th:text="${detail.summary.neededDate ?: '—'}"></dd>
+                <dt class="col-sm-3" th:if="${detail.chefComment}">Commentaire du chef</dt>
+                <dd class="col-sm-9" th:if="${detail.chefComment}" th:text="${detail.chefComment}"></dd>
+                <dt class="col-sm-3" th:if="${detail.stockComment}">Commentaire du stock</dt>
+                <dd class="col-sm-9" th:if="${detail.stockComment}" th:text="${detail.stockComment}"></dd>
+            </dl>
+            <a th:if="${detail.summary.status.name() == 'completed'}" class="btn btn-outline-primary"
+               th:href="@{/documents/delivery/{id}(id=${detail.summary.id})}">Bon de sortie PDF</a>
+        </div>
+    </div></div>
+    <form th:action="@{/requests/{id}/decision(id=${detail.summary.id})}" method="post">
+        <div class="card shadow-sm table-responsive mb-3"><table class="table mb-0 align-middle">
+            <thead><tr><th>Article</th><th>Unité</th><th>Demandé</th><th>Approuvé</th></tr></thead>
+            <tbody><tr th:each="item : ${detail.items}">
+                <td><a th:href="@{/articles/{id}(id=${item.articleId})}" th:text="${item.article}"></a></td>
+                <td th:text="${item.unit}"></td><td th:text="${item.requestedQuantity}"></td>
+                <td><input th:if="${canFill}" class="form-control" type="number" min="0"
+                           th:name="|quantities[${item.id}]|" th:placeholder="${item.requestedQuantity}"
+                           th:aria-label="|Quantité approuvée pour article ${item.articleId}|">
+                    <span th:unless="${canFill}" th:text="${item.approvedQuantity != null ? item.approvedQuantity : '—'}"></span></td>
+            </tr></tbody>
+        </table></div>
+        <div th:unless="${decisions.isEmpty()}" class="card card-body">
+            <label class="form-label" for="decision">Décision</label>
+            <select class="form-select mb-3" id="decision" name="decision" required>
+                <option value="">Choisir une décision</option>
+                <option th:each="decision : ${decisions}" th:value="${decision.value}" th:text="${decision.label}"></option>
+            </select>
+            <label class="form-label" for="comment">Commentaire (obligatoire en cas de rejet)</label>
+            <textarea class="form-control mb-3" id="comment" name="comment" maxlength="500"></textarea>
+            <div><button class="btn btn-primary">Confirmer</button></div>
+        </div>
+    </form>
+</section>
+</html>

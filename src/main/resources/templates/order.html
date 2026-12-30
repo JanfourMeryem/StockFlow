@@ -1,0 +1,34 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="card card-body mb-3">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Fournisseur</dt><dd class="col-sm-9" th:text="${supplier}"></dd>
+            <dt class="col-sm-3">Statut</dt><dd class="col-sm-9" th:text="${T(com.stockflow.web.Screens).display(detail.summary.status)}"></dd>
+            <dt class="col-sm-3">Date prévue</dt><dd class="col-sm-9" th:text="${detail.summary.expectedDate ?: '—'}"></dd>
+            <dt class="col-sm-3">Note</dt><dd class="col-sm-9" th:text="${detail.note ?: '—'}"></dd>
+        </dl>
+    </div>
+    <div class="card table-responsive mb-3"><table class="table mb-0"><thead><tr><th>Article</th><th>Quantité</th></tr></thead>
+        <tbody><tr th:each="item : ${detail.items}">
+            <td><a th:href="@{/articles/{id}(id=${item.articleId})}" th:text="${item.article}"></a></td>
+            <td th:text="${item.quantity}"></td>
+        </tr></tbody></table></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a th:if="${detail.summary.status.name() == 'draft'}" class="btn btn-outline-primary"
+           th:href="@{/orders/{id}/edit(id=${detail.summary.id})}">Modifier</a>
+        <form th:if="${detail.summary.status.name() == 'draft' or detail.summary.status.name() == 'ordered'}"
+              th:action="@{/orders/{id}/status(id=${detail.summary.id})}" method="post" class="d-flex gap-2">
+            <button th:if="${detail.summary.status.name() == 'draft'}" class="btn btn-primary" name="status" value="ordered">Marquer commandée</button>
+            <button th:if="${detail.summary.status.name() == 'ordered'}" class="btn btn-primary" name="status" value="received">Marquer reçue</button>
+            <button class="btn btn-outline-secondary" name="status" value="cancelled">Annuler la commande</button>
+        </form>
+        <form th:if="${detail.summary.status.name() == 'draft'}" th:action="@{/orders/{id}/delete(id=${detail.summary.id})}"
+              method="post" data-confirm-delete><button class="btn btn-outline-danger">Supprimer le brouillon</button></form>
+    </div>
+    <p th:if="${detail.summary.status.name() == 'received'}" class="mt-3">
+        <a th:href="@{/stock/movements/new(type='entry')}">Enregistrer une entrée de stock</a>
+    </p>
+</section>
+</html>
