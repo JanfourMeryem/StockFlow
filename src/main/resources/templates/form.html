@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div th:replace="~{parts :: actions}"></div>
+    <div class="card shadow-sm"><div class="card-body">
+        <form th:action="@{${action}}" method="post">
+            <div class="row g-3">
+                <th:block th:each="f : ${fields}">
+                    <input th:if="${f.type == 'hidden'}" type="hidden" th:name="${f.name}" th:value="${f.value}">
+                    <div th:unless="${f.type == 'hidden'}" class="col-md-6"><div th:replace="~{parts :: field(${f})}"></div></div>
+                </th:block>
+            </div>
+            <div th:if="${lines != null}" class="mt-4" data-lines>
+                <h2 class="h6">Articles</h2>
+                <div data-line-items>
+                    <div th:each="line, iter : ${lines}" class="row g-2 align-items-end mb-2" data-line>
+                        <div class="col"><label class="form-label">Article
+                            <select class="form-select" th:name="|items[${iter.index}].articleId|" data-article required>
+                                <option value="">Choisir un article</option>
+                                <option th:each="opt : ${articleOptions}" th:value="${opt.value}" th:text="${opt.label}"
+                                        th:selected="${line.articleId == opt.value}"></option>
+                            </select>
+                        </label></div>
+                        <div class="col-auto"><label class="form-label">Quantité
+                            <input class="form-control" type="number" min="1" required th:name="|items[${iter.index}].quantity|"
+                                   th:value="${line.quantity}" data-quantity>
+                        </label></div>
+                        <div class="col-auto mb-2"><button type="button" data-remove-line class="btn btn-outline-danger"
+                                                          aria-label="Retirer la ligne"><i class="bi bi-trash"></i></button></div>
+                    </div>
+                </div>
+                <button type="button" data-add-line class="btn btn-outline-secondary btn-sm">Ajouter une ligne</button>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-outline-secondary" th:href="@{${back}}">Annuler</a>
+            </div>
+        </form>
+        <form th:if="${deleteAction != null}" th:action="@{${deleteAction}}" method="post" class="border-top mt-4 pt-3" data-confirm-delete>
+            <button class="btn btn-outline-danger">Supprimer</button>
+        </form>
+    </div></div>
+</section>
+</html>

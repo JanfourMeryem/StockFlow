@@ -1,0 +1,22 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
+<section>
+    <div class="d-flex gap-2 mb-3"><a class="btn btn-outline-secondary" th:href="@{/documents/inventory}">Fiche PDF</a>
+        <a class="btn btn-outline-secondary" th:href="@{/stock/movements}">Historique</a></div>
+    <form th:if="${!articles.isEmpty()}" th:action="@{/stock/inventory}" method="post">
+        <div class="card shadow-sm table-responsive">
+            <table class="table align-middle mb-0"><thead><tr><th>Code</th><th>Désignation</th><th>Stock actuel</th><th>Quantité comptée</th></tr></thead>
+                <tbody><tr th:each="article : ${articles}">
+                    <td th:text="${article.code}"></td><td th:text="${article.designation}"></td><td th:text="${article.quantity}"></td>
+                    <td><input class="form-control" type="number" min="0" th:name="|counts[${article.id}]|"
+                               th:aria-label="|Quantité comptée pour ${article.designation}|"></td>
+                </tr></tbody></table>
+        </div>
+        <p class="text-body-secondary mt-2">Laissez les quantités non comptées vides.</p>
+        <button class="btn btn-primary">Enregistrer le comptage</button>
+    </form>
+    <p th:if="${articles.isEmpty()}">Aucun article actif.</p>
+    <div th:replace="~{parts :: pagination}"></div>
+</section>
+</html>

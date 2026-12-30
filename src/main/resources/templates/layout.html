@@ -1,0 +1,86 @@
+
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(content)" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' · ' + applicationName}">StockFlow</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/assets/app-Dch_77wM.css}">
+    <link rel="stylesheet" th:href="@{/assets/app-Dw_21nJ4.css}">
+    <script type="module" th:src="@{/assets/app-doT4OBJi.js}"></script>
+    <script defer th:src="@{/assets/stockflow.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="app-sidebar">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3">
+            <a th:href="@{/}" class="text-decoration-none text-white">
+                <span class="d-inline-flex align-items-center gap-2 fw-semibold sidebar-brand-full">
+                    <i class="bi bi-boxes fs-4"></i><span th:text="${applicationName}">UEMF Stock</span>
+                </span>
+                <span class="sidebar-brand-mini d-none"><i class="bi bi-boxes fs-4"></i></span>
+            </a>
+            <button class="btn btn-sm btn-link text-white d-none d-lg-inline-block p-0" type="button"
+                    id="sidebar-collapse-btn" aria-label="Réduire le menu"><i class="bi bi-chevron-double-left"></i></button>
+        </div>
+        <ul th:if="${actor != null}" class="nav nav-pills flex-column mb-auto px-2 sidebar-nav">
+            <li th:replace="~{layout :: navItem('/', 'speedometer2', 'Tableau de bord')}"></li>
+            <li th:if="${actor.can('articles.view')}"><div th:replace="~{layout :: navLink('/articles', 'box-seam', 'Articles')}"></div></li>
+            <li th:if="${actor.can('articles.view') or actor.can('categories.manage')}"><div th:replace="~{layout :: navLink('/categories', 'tags', 'Catégories')}"></div></li>
+            <li th:if="${actor.can('articles.view') or actor.can('suppliers.manage')}"><div th:replace="~{layout :: navLink('/suppliers', 'truck', 'Fournisseurs')}"></div></li>
+            <li th:if="${actor.can('stock.manage') or actor.can('stock.inventory')}"><div th:replace="~{layout :: navLink('/stock/movements', 'arrow-left-right', 'Mouvements de stock')}"></div></li>
+            <li th:if="${actor.can('stock.inventory')}"><div th:replace="~{layout :: navLink('/stock/inventory', 'clipboard-check', 'Inventaire')}"></div></li>
+            <li th:if="${actor.can('requests.view.own')}"><div th:replace="~{layout :: navLink('/requests?queue=own', 'file-earmark-text', 'Mes demandes')}"></div></li>
+            <li th:if="${actor.can('requests.approve.chef')}"><div th:replace="~{layout :: navLink('/requests?queue=chef', 'person-check', 'Demandes à approuver')}"></div></li>
+            <li th:if="${actor.can('requests.validate.stock')}"><div th:replace="~{layout :: navLink('/requests?queue=stock', 'clipboard-check', 'Demandes à valider')}"></div></li>
+            <li th:if="${actor.can('orders.manage')}"><div th:replace="~{layout :: navLink('/orders', 'cart', 'Commandes fournisseurs')}"></div></li>
+            <li th:if="${actor.can('reports.generate')}"><div th:replace="~{layout :: navLink('/reports', 'file-earmark-bar-graph', 'Rapports')}"></div></li>
+            <li class="mt-3 mb-1 px-2" th:if="${actor.can('users.manage') or actor.can('roles.manage') or actor.can('departments.manage') or actor.can('settings.manage') or actor.can('audit.view')}">
+                <span class="text-uppercase small text-white-50 sidebar-label">Administration</span>
+            </li>
+            <li th:if="${actor.can('departments.manage')}"><div th:replace="~{layout :: navLink('/departments', 'building', 'Services')}"></div></li>
+            <li th:if="${actor.can('users.manage')}"><div th:replace="~{layout :: navLink('/admin/users', 'people', 'Utilisateurs')}"></div></li>
+            <li th:if="${actor.can('roles.manage')}"><div th:replace="~{layout :: navLink('/admin/roles', 'shield-lock', 'Rôles')}"></div></li>
+            <li th:if="${actor.can('audit.view')}"><div th:replace="~{layout :: navLink('/admin/audit', 'journal-text', 'Journal d’audit')}"></div></li>
+            <li th:if="${actor.can('settings.manage')}"><div th:replace="~{layout :: navLink('/admin/settings', 'gear', 'Paramètres')}"></div></li>
+        </ul>
+    </aside>
+    <div class="app-main">
+        <nav class="app-topbar d-flex align-items-center justify-content-between px-3 py-2">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none"
+                        id="sidebar-mobile-toggle" aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
+                <h1 class="h5 mb-0" th:text="${title}">Tableau de bord</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2" th:if="${actor != null}">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/notifications}" aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                    <span class="badge text-bg-danger" th:if="${unread > 0}" th:text="${unread}">0</span>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="theme-toggle-btn" aria-label="Thème">
+                    <i class="bi bi-moon-stars" data-theme-icon></i>
+                </button>
+                <div class="dropdown">
+                    <button type="button" class="btn btn-sm btn-light border dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> <span th:text="${actor.name}"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" th:href="@{/profile}">Profil</a></li>
+                        <li><a class="dropdown-item" th:href="@{/swagger-ui/index.html}">Documentation API</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><form th:action="@{/logout}" method="post"><button class="dropdown-item">Déconnexion</button></form></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <main class="app-content"><div class="app-content-inner"><th:block th:replace="${content}"></th:block></div></main>
+    </div>
+</div>
+</body>
+<li th:fragment="navItem(path, icon, label)" class="nav-item"><a th:replace="~{layout :: navLink(${path}, ${icon}, ${label})}"></a></li>
+<a th:fragment="navLink(path, icon, label)" class="nav-link text-white" th:href="@{${path}}"
+   th:classappend="${currentPath == path ? 'active' : ''}">
+    <i th:class="${'bi bi-' + icon + ' me-2'}"></i><span class="sidebar-label" th:text="${label}"></span>
+</a>
+</html>
