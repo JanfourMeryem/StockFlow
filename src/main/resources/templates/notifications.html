@@ -13,7 +13,7 @@
                 <button class="btn btn-sm btn-outline-primary">Marquer comme lu</button>
             </form>
         </div>
-        <div th:if="${notices.isEmpty()}" class="list-group-item text-body-secondary">Aucune notification</div>
+        <div th:if="${notices.isEmpty()}" class="list-group-item empty-state">Aucune notification</div>
     </div>
     <div th:replace="~{parts :: pagination}"></div>
 </section>

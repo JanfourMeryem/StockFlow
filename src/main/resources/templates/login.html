@@ -6,17 +6,19 @@
     <title th:text="${'Connexion · ' + applicationName}">Connexion</title>
     <link rel="icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/assets/app-Dch_77wM.css}">
+    <link rel="stylesheet" th:href="@{/assets/stockflow-ui.css}">
+    <script defer th:src="@{/assets/stockflow.js}"></script>
 </head>
-<body class="bg-body-tertiary">
-<div class="d-flex flex-column align-items-center justify-content-center min-vh-100 py-4 px-3">
+<body class="auth-page">
+<main class="d-flex flex-column align-items-center justify-content-center min-vh-100 py-4 px-3">
     <div class="mb-4 text-primary d-inline-flex align-items-center gap-2 fw-semibold">
         <i class="bi bi-boxes fs-4"></i><span th:text="${applicationName}">StockFlow</span>
     </div>
-    <div class="card shadow-sm w-100" style="max-width:420px">
+    <div class="card shadow-sm auth-card">
         <div class="card-body p-4">
             <h1 class="h4 mb-3 text-center">Connexion</h1>
-            <div th:if="${param.error}" class="alert alert-danger">Courriel ou mot de passe incorrect.</div>
-            <div th:if="${param.logout}" class="alert alert-success">Vous êtes déconnecté.</div>
+            <div th:if="${param.error}" class="alert alert-danger" role="alert">Courriel ou mot de passe incorrect.</div>
+            <div th:if="${param.logout}" class="alert alert-success" role="status">Vous êtes déconnecté.</div>
             <form th:action="@{/login}" method="post">
                 <div class="mb-3"><label for="email" class="form-label">Courriel</label>
                     <input class="form-control" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
@@ -26,6 +28,6 @@
             </form>
         </div>
     </div>
-</div>
+</main>
 </body>
 </html>

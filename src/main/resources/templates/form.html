@@ -5,6 +5,7 @@
     <div th:replace="~{parts :: actions}"></div>
     <div class="card shadow-sm"><div class="card-body">
         <form th:action="@{${action}}" method="post">
+            <p class="help-text small mb-3">Les champs suivis d’un astérisque sont obligatoires.</p>
             <div class="row g-3">
                 <th:block th:each="f : ${fields}">
                     <input th:if="${f.type == 'hidden'}" type="hidden" th:name="${f.name}" th:value="${f.value}">
@@ -14,25 +15,25 @@
             <div th:if="${lines != null}" class="mt-4" data-lines>
                 <h2 class="h6">Articles</h2>
                 <div data-line-items>
-                    <div th:each="line, iter : ${lines}" class="row g-2 align-items-end mb-2" data-line>
-                        <div class="col"><label class="form-label">Article
+                    <div th:each="line, iter : ${lines}" class="row g-2 align-items-end mx-0 mb-2 form-line-item" data-line>
+                        <div class="col"><label class="form-label">Article <span class="required-mark" aria-hidden="true">*</span>
                             <select class="form-select" th:name="|items[${iter.index}].articleId|" data-article required>
                                 <option value="">Choisir un article</option>
                                 <option th:each="opt : ${articleOptions}" th:value="${opt.value}" th:text="${opt.label}"
                                         th:selected="${line.articleId == opt.value}"></option>
                             </select>
                         </label></div>
-                        <div class="col-auto"><label class="form-label">Quantité
+                        <div class="col-auto"><label class="form-label">Quantité <span class="required-mark" aria-hidden="true">*</span>
                             <input class="form-control" type="number" min="1" required th:name="|items[${iter.index}].quantity|"
                                    th:value="${line.quantity}" data-quantity>
                         </label></div>
-                        <div class="col-auto mb-2"><button type="button" data-remove-line class="btn btn-outline-danger"
+                        <div class="col-auto mb-2"><button type="button" data-remove-line class="btn btn-outline-danger" th:disabled="${lines.size() == 1}"
                                                           aria-label="Retirer la ligne"><i class="bi bi-trash"></i></button></div>
                     </div>
                 </div>
                 <button type="button" data-add-line class="btn btn-outline-secondary btn-sm">Ajouter une ligne</button>
             </div>
-            <div class="d-flex gap-2 mt-4">
+            <div class="form-actions mt-4">
                 <button class="btn btn-primary">Enregistrer</button>
                 <a class="btn btn-outline-secondary" th:href="@{${back}}">Annuler</a>
             </div>

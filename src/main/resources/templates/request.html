@@ -4,7 +4,7 @@
 <section>
     <div class="card shadow-sm mb-3"><div class="card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-start">
-            <dl class="row mb-0 flex-grow-1">
+            <dl class="row mb-0 flex-grow-1 detail-summary">
                 <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge text-bg-secondary"
                     th:text="${T(com.stockflow.web.Screens).display(detail.summary.status)}"></span></dd>
                 <dt class="col-sm-3">Priorité</dt><dd class="col-sm-9" th:text="${T(com.stockflow.web.Screens).display(detail.summary.priority)}"></dd>
@@ -19,8 +19,8 @@
         </div>
     </div></div>
     <form th:action="@{/requests/{id}/decision(id=${detail.summary.id})}" method="post">
-        <div class="card shadow-sm table-responsive mb-3"><table class="table mb-0 align-middle">
-            <thead><tr><th>Article</th><th>Unité</th><th>Demandé</th><th>Approuvé</th></tr></thead>
+        <div class="card shadow-sm table-scroll mb-3" tabindex="0" role="region" aria-label="Articles de la demande"><table class="table mb-0 align-middle">
+            <thead><tr><th scope="col">Article</th><th scope="col">Unité</th><th scope="col">Demandé</th><th scope="col">Approuvé</th></tr></thead>
             <tbody><tr th:each="item : ${detail.items}">
                 <td><a th:href="@{/articles/{id}(id=${item.articleId})}" th:text="${item.article}"></a></td>
                 <td th:text="${item.unit}"></td><td th:text="${item.requestedQuantity}"></td>
@@ -31,13 +31,14 @@
             </tr></tbody>
         </table></div>
         <div th:unless="${decisions.isEmpty()}" class="card card-body">
-            <label class="form-label" for="decision">Décision</label>
+            <label class="form-label" for="decision">Décision <span class="required-mark" aria-hidden="true">*</span></label>
             <select class="form-select mb-3" id="decision" name="decision" required>
                 <option value="">Choisir une décision</option>
                 <option th:each="decision : ${decisions}" th:value="${decision.value}" th:text="${decision.label}"></option>
             </select>
-            <label class="form-label" for="comment">Commentaire (obligatoire en cas de rejet)</label>
-            <textarea class="form-control mb-3" id="comment" name="comment" maxlength="500"></textarea>
+            <label class="form-label" for="comment">Commentaire</label>
+            <p id="decision-comment-hint" class="form-text mt-0">Le commentaire est obligatoire en cas de rejet.</p>
+            <textarea class="form-control mb-3" id="comment" name="comment" aria-describedby="decision-comment-hint" maxlength="500"></textarea>
             <div><button class="btn btn-primary">Confirmer</button></div>
         </div>
     </form>

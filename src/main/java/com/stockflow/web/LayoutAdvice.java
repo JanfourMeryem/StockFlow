@@ -25,6 +25,8 @@ public class LayoutAdvice {
         model.addAttribute("applicationName", admin.applicationName());
         model.addAttribute("actor", actor);
         model.addAttribute("currentPath", request.getRequestURI());
+        String queue = request.getParameter("queue");
+        model.addAttribute("currentRoute", queue == null ? request.getRequestURI() : request.getRequestURI() + "?queue=" + queue);
         if (actor != null) {
             model.addAttribute("unread", activity.unread(actor));
         }

@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.HtmlUtils;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -109,19 +111,23 @@ public class CatalogPages {
 
     @PostMapping({"/articles", "/articles/{id}"})
     String saveArticle(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                       @Valid @ModelAttribute ArticleInput input) {
-        return "redirect:/articles/" + catalog.saveArticle(actor, id, input).id();
+                       @Valid @ModelAttribute ArticleInput input, RedirectAttributes flash) {
+        var article = catalog.saveArticle(actor, id, input);
+        flash.addFlashAttribute("success", "Article enregistré.");
+        return "redirect:/articles/" + article.id();
     }
 
     @PostMapping("/articles/{id}/image")
-    String image(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @RequestParam MultipartFile image) throws IOException {
+    String image(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @RequestParam MultipartFile image, RedirectAttributes flash) throws IOException {
         catalog.saveImage(actor, id, image.getBytes());
+        flash.addFlashAttribute("success", "Image enregistrée.");
         return "redirect:/articles/" + id;
     }
 
     @PostMapping("/articles/{id}/delete")
-    String deleteArticle(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteArticle(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         catalog.archiveArticle(actor, id);
+        flash.addFlashAttribute("success", "Article archivé.");
         return "redirect:/articles";
     }
 
@@ -148,14 +154,16 @@ public class CatalogPages {
 
     @PostMapping({"/categories", "/categories/{id}"})
     String saveCategory(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                        @Valid @ModelAttribute CategoryInput input) {
+                        @Valid @ModelAttribute CategoryInput input, RedirectAttributes flash) {
         catalog.saveCategory(actor, id, input);
+        flash.addFlashAttribute("success", "Catégorie enregistrée.");
         return "redirect:/categories";
     }
 
     @PostMapping("/categories/{id}/delete")
-    String deleteCategory(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteCategory(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         catalog.deleteCategory(actor, id);
+        flash.addFlashAttribute("success", "Catégorie supprimée.");
         return "redirect:/categories";
     }
 
@@ -181,14 +189,16 @@ public class CatalogPages {
 
     @PostMapping({"/suppliers", "/suppliers/{id}"})
     String saveSupplier(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                        @Valid @ModelAttribute SupplierInput input) {
+                        @Valid @ModelAttribute SupplierInput input, RedirectAttributes flash) {
         catalog.saveSupplier(actor, id, input);
+        flash.addFlashAttribute("success", "Fournisseur enregistré.");
         return "redirect:/suppliers";
     }
 
     @PostMapping("/suppliers/{id}/delete")
-    String deleteSupplier(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteSupplier(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         catalog.deleteSupplier(actor, id);
+        flash.addFlashAttribute("success", "Fournisseur supprimé.");
         return "redirect:/suppliers";
     }
 
@@ -212,14 +222,16 @@ public class CatalogPages {
 
     @PostMapping({"/departments", "/departments/{id}"})
     String saveDepartment(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                          @Valid @ModelAttribute DepartmentInput input) {
+                          @Valid @ModelAttribute DepartmentInput input, RedirectAttributes flash) {
         catalog.saveDepartment(actor, id, input);
+        flash.addFlashAttribute("success", "Service enregistré.");
         return "redirect:/departments";
     }
 
     @PostMapping("/departments/{id}/delete")
-    String deleteDepartment(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteDepartment(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         catalog.deleteDepartment(actor, id);
+        flash.addFlashAttribute("success", "Service supprimé.");
         return "redirect:/departments";
     }
 

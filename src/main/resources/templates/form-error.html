@@ -3,15 +3,19 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title}">Opération impossible</title>
+    <title th:text="${title + ' · StockFlow'}">Opération impossible · StockFlow</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/assets/app-Dch_77wM.css}">
+    <link rel="stylesheet" th:href="@{/assets/stockflow-ui.css}">
 </head>
-<body class="bg-body-tertiary">
-<main class="container py-4">
+<body class="error-page">
+<main class="container py-5">
+    <section class="card card-body error-card shadow-sm">
     <h1 class="h4" th:text="${title}"></h1>
-    <ul class="alert alert-danger ps-4"><li th:each="message : ${messages}" th:text="${message}"></li></ul>
-    <button type="button" data-back class="btn btn-outline-secondary">Retour au formulaire</button>
-    <a class="btn btn-primary" th:href="@{/}">Tableau de bord</a>
+    <ul class="alert alert-danger ps-4" role="alert"><li th:each="message : ${messages}" th:text="${message}"></li></ul>
+    <div class="form-actions"><button type="button" data-back class="btn btn-outline-secondary">Retour au formulaire</button>
+    <a class="btn btn-primary" th:href="@{/}">Tableau de bord</a></div>
+    </section>
     <script defer th:src="@{/assets/stockflow.js}"></script>
 </main>
 </body>
