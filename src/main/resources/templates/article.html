@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
 <section>
-    <div class="d-flex gap-2 mb-3">
+    <div class="page-actions mb-3">
         <a class="btn btn-outline-secondary" th:href="@{/articles}">Articles</a>
         <a class="btn btn-primary" th:if="${actor.can('articles.update')}" th:href="@{/articles/{id}/edit(id=${article.id})}">Modifier</a>
         <a class="btn btn-outline-secondary" th:if="${actor.can('stock.manage') or actor.can('stock.inventory')}"
@@ -11,7 +11,7 @@
     <div class="card shadow-sm"><div class="card-body">
         <img th:if="${article.hasImage}" th:src="@{/api/articles/{id}/image(id=${article.id})}"
              th:alt="${article.designation}" class="img-thumbnail float-md-end" style="max-width:200px">
-        <dl class="row">
+        <dl class="row detail-summary">
             <dt class="col-sm-3">Code</dt><dd class="col-sm-9" th:text="${article.code}"></dd>
             <dt class="col-sm-3">Référence</dt><dd class="col-sm-9" th:text="${article.reference ?: '—'}"></dd>
             <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9" th:text="${category}"></dd>
@@ -29,7 +29,8 @@
             <label class="form-label" for="image">Image de l'article (2 Mo maximum)</label>
             <div class="input-group"><input class="form-control" type="file" id="image" name="image" accept="image/png,image/jpeg,image/gif" required>
                 <button class="btn btn-outline-primary">Téléverser</button></div>
-            <div class="text-danger mt-2" data-upload-error role="alert"></div>
+            <div class="text-danger mt-2" data-upload-error role="alert" tabindex="-1"></div>
+            <div class="help-text small" data-upload-status role="status"></div>
         </form>
         <form th:if="${actor.can('articles.delete')}" th:action="@{/articles/{id}/delete(id=${article.id})}" method="post"
               class="border-top mt-3 pt-3" data-confirm-delete>

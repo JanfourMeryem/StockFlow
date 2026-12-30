@@ -3,7 +3,7 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
 <section>
     <div th:replace="~{parts :: actions}"></div>
-    <form th:if="${filters != null}" method="get" class="card card-body mb-3">
+    <form th:if="${filters != null}" method="get" class="card card-body mb-3" aria-label="Filtrer les résultats">
         <div class="row g-3 align-items-end">
             <th:block th:each="f : ${filters}">
                 <input th:if="${f.type == 'hidden'}" type="hidden" th:name="${f.name}" th:value="${f.value}">
@@ -12,7 +12,7 @@
             <div class="col-auto"><button class="btn btn-outline-primary">Filtrer</button></div>
         </div>
     </form>
-    <div class="card shadow-sm"><div class="table-responsive">
+    <div class="card shadow-sm"><div class="table-scroll" tabindex="0" role="region" th:aria-label="${title}">
         <table class="table table-hover align-middle mb-0">
             <thead><tr><th scope="col" th:each="heading : ${headings}" th:text="${heading}"></th><th scope="col">Actions</th></tr></thead>
             <tbody>
@@ -23,7 +23,7 @@
                            th:href="@{${link.path}}" th:text="${link.label}"></a>
                     </td>
                 </tr>
-                <tr th:if="${rows.isEmpty()}"><td th:colspan="${headings.size() + 1}" class="text-body-secondary text-center py-4">Aucun résultat</td></tr>
+                <tr th:if="${rows.isEmpty()}"><td th:colspan="${headings.size() + 1}" class="table-empty">Aucun résultat à afficher.</td></tr>
             </tbody>
         </table>
     </div></div>

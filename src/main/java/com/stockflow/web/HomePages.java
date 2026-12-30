@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -110,8 +112,9 @@ public class HomePages {
     }
 
     @PostMapping("/profile")
-    String profile(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute ProfileInput input) {
+    String profile(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute ProfileInput input, RedirectAttributes flash) {
         admin.updateProfile(actor, input);
+        flash.addFlashAttribute("success", "Profil mis à jour.");
         return "redirect:/profile";
     }
 

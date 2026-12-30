@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::section})}">
 <section>
-    <div class="card card-body mb-3">
+    <div class="card card-body mb-3" role="region" aria-label="Filtres du catalogue">
         <div class="row g-3 align-items-end">
             <div class="col-md-3"><label class="form-label" for="filter-category">Catégorie</label>
                 <select id="filter-category" class="form-select"><option value="">Toutes</option>
@@ -24,7 +24,7 @@
             <div class="col-md-2"><button type="button" id="filter-reset" class="btn btn-outline-secondary w-100">Réinitialiser</button></div>
         </div>
     </div>
-    <div class="d-flex flex-wrap gap-2 mb-3">
+    <div class="page-actions mb-3">
         <a class="btn btn-primary" th:if="${actor.can('articles.create')}" th:href="@{/articles/new}">
             <i class="bi bi-plus-lg"></i> Nouvel article</a>
         <a class="btn btn-outline-secondary" th:if="${actor.can('articles.create') and actor.can('articles.update')}"
@@ -35,9 +35,13 @@
             <a class="btn btn-outline-secondary" th:href="@{/exports/articles.pdf}" data-catalog-export>PDF</a>
         </th:block>
     </div>
-    <div class="card shadow-sm"><div class="card-body table-responsive">
+    <div id="catalogue-load-error" class="alert alert-danger" role="alert" hidden>
+        Le catalogue n’a pas pu être chargé. <button type="button" id="catalogue-retry" class="btn btn-sm btn-outline-secondary">Réessayer</button>
+    </div>
+    <div class="card shadow-sm"><div class="card-body">
         <table id="articles-table" class="table table-hover align-middle w-100" th:data-source="@{/articles/data}">
-            <thead><tr><th>Code</th><th>Désignation</th><th>Catégorie</th><th>Marque</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
+            <caption class="visually-hidden">Catalogue des articles et quantités disponibles</caption>
+            <thead><tr><th scope="col">Code</th><th scope="col">Désignation</th><th scope="col">Catégorie</th><th scope="col">Marque</th><th scope="col">Stock</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
             <tbody></tbody>
         </table>
         <noscript>Activez JavaScript pour afficher la liste des articles.</noscript>

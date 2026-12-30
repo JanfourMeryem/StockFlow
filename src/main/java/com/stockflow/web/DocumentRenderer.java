@@ -65,7 +65,7 @@ final class DocumentRenderer {
                 document.addPage(page);
                 try (var stream = new PDPageContentStream(document, page)) {
                     stream.setNonStrokingColor(22 / 255f, 52 / 255f, 90 / 255f);
-                    print(stream, bold, 12, 30, size.getHeight() - 36, "UEMF Stock");
+                    print(stream, bold, 12, 30, size.getHeight() - 36, "StockFlow");
                     print(stream, bold, 18, 30, size.getHeight() - 66, table.title());
                     float width = (size.getWidth() - 60) / table.headers().size();
                     float height = size.getHeight() - 100;

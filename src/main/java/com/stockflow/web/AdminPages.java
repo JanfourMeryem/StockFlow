@@ -12,6 +12,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.List;
 
 import static com.stockflow.web.Screens.*;
@@ -63,14 +65,16 @@ public class AdminPages {
 
     @PostMapping({"/admin/users", "/admin/users/{id}"})
     String saveUser(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                    @Valid @ModelAttribute AccountInput input) {
+                    @Valid @ModelAttribute AccountInput input, RedirectAttributes flash) {
         admin.saveUser(actor, id, input);
+        flash.addFlashAttribute("success", "Utilisateur enregistré.");
         return "redirect:/admin/users";
     }
 
     @PostMapping("/admin/users/{id}/delete")
-    String deleteUser(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteUser(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         admin.deleteUser(actor, id);
+        flash.addFlashAttribute("success", "Utilisateur supprimé.");
         return "redirect:/admin/users";
     }
 
@@ -99,14 +103,16 @@ public class AdminPages {
 
     @PostMapping({"/admin/roles", "/admin/roles/{id}"})
     String saveRole(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                    @Valid @ModelAttribute RoleInput input) {
+                    @Valid @ModelAttribute RoleInput input, RedirectAttributes flash) {
         admin.saveRole(actor, id, input);
+        flash.addFlashAttribute("success", "Rôle enregistré.");
         return "redirect:/admin/roles";
     }
 
     @PostMapping("/admin/roles/{id}/delete")
-    String deleteRole(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteRole(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         admin.deleteRole(actor, id);
+        flash.addFlashAttribute("success", "Rôle supprimé.");
         return "redirect:/admin/roles";
     }
 
@@ -129,8 +135,9 @@ public class AdminPages {
     }
 
     @PostMapping("/admin/settings")
-    String settings(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute SettingInput input) {
+    String settings(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute SettingInput input, RedirectAttributes flash) {
         admin.updateName(actor, input);
+        flash.addFlashAttribute("success", "Paramètres enregistrés.");
         return "redirect:/admin/settings";
     }
 }

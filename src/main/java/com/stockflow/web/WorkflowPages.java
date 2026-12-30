@@ -14,6 +14,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -88,8 +90,9 @@ public class WorkflowPages {
     }
 
     @PostMapping("/stock/movements")
-    String move(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute MovementInput input) {
+    String move(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute MovementInput input, RedirectAttributes flash) {
         stock.move(actor, input);
+        flash.addFlashAttribute("success", "Mouvement enregistré.");
         return "redirect:/stock/movements";
     }
 
@@ -106,8 +109,9 @@ public class WorkflowPages {
     }
 
     @PostMapping("/stock/inventory")
-    String inventory(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute InventoryInput input) {
+    String inventory(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute InventoryInput input, RedirectAttributes flash) {
         stock.inventory(actor, input);
+        flash.addFlashAttribute("success", "Comptage enregistré.");
         return "redirect:/stock/movements";
     }
 
@@ -151,8 +155,10 @@ public class WorkflowPages {
     }
 
     @PostMapping("/requests")
-    String submit(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute RequestInput input) {
-        return "redirect:/requests/" + requests.submit(actor, input).summary().id();
+    String submit(@AuthenticationPrincipal Actor actor, @Valid @ModelAttribute RequestInput input, RedirectAttributes flash) {
+        var request = requests.submit(actor, input);
+        flash.addFlashAttribute("success", "Demande envoyée.");
+        return "redirect:/requests/" + request.summary().id();
     }
 
     @GetMapping("/requests/{id}")
@@ -182,8 +188,9 @@ public class WorkflowPages {
     }
 
     @PostMapping("/requests/{id}/decision")
-    String decision(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @Valid @ModelAttribute DecisionInput input) {
+    String decision(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @Valid @ModelAttribute DecisionInput input, RedirectAttributes flash) {
         requests.decide(actor, id, input);
+        flash.addFlashAttribute("success", "Décision enregistrée.");
         return "redirect:/requests/" + id;
     }
 
@@ -219,8 +226,9 @@ public class WorkflowPages {
 
     @PostMapping({"/orders", "/orders/{id}"})
     String saveOrder(@AuthenticationPrincipal Actor actor, @PathVariable(required = false) Long id,
-                     @Valid @ModelAttribute OrderInput input) {
+                     @Valid @ModelAttribute OrderInput input, RedirectAttributes flash) {
         var result = id == null ? orders.create(actor, input) : orders.edit(actor, id, input);
+        flash.addFlashAttribute("success", "Commande enregistrée.");
         return "redirect:/orders/" + result.summary().id();
     }
 
@@ -234,14 +242,16 @@ public class WorkflowPages {
     }
 
     @PostMapping("/orders/{id}/status")
-    String changeOrder(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @Valid @ModelAttribute OrderDecision input) {
+    String changeOrder(@AuthenticationPrincipal Actor actor, @PathVariable Long id, @Valid @ModelAttribute OrderDecision input, RedirectAttributes flash) {
         orders.transition(actor, id, input.status());
+        flash.addFlashAttribute("success", "Statut de la commande mis à jour.");
         return "redirect:/orders/" + id;
     }
 
     @PostMapping("/orders/{id}/delete")
-    String deleteOrder(@AuthenticationPrincipal Actor actor, @PathVariable Long id) {
+    String deleteOrder(@AuthenticationPrincipal Actor actor, @PathVariable Long id, RedirectAttributes flash) {
         orders.delete(actor, id);
+        flash.addFlashAttribute("success", "Brouillon supprimé.");
         return "redirect:/orders";
     }
 
